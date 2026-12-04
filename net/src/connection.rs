@@ -319,7 +319,9 @@ impl OnlineState {
             .resend_queue
             .iter()
             .position(|chunk| chunk.sequence == ack);
-        index.map(|i| self.resend_queue.truncate(i));
+        if let Some(i) = index {
+            self.resend_queue.truncate(i)
+        }
     }
     fn flush<CB: Callback>(
         &mut self,
