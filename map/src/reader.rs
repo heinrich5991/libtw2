@@ -385,11 +385,7 @@ impl LayerTilemap {
         let color_env_and_offset = if v2.color_env == -1 {
             None
         } else {
-            let index = get_index(
-                v2.color_env,
-                envelope_indices.clone(),
-                InvalidColorEnvelopeIndex,
-            )?;
+            let index = get_index(v2.color_env, envelope_indices, InvalidColorEnvelopeIndex)?;
             Some((index, v2.color_env_offset))
         };
         let image = get_index_opt(v2.image, image_indices, InvalidImageIndex)?;
@@ -409,7 +405,7 @@ impl LayerTilemap {
             format::TILELAYERFLAG_TELEPORT => LayerTilemapType::RaceTeleport(
                 get_index(
                     extra(raw, v0.version, flags, TooShortRaceTeleport)?.data,
-                    data_indices.clone(),
+                    data_indices,
                     InvalidRaceTeleportDataIndex,
                 )?,
                 data,
@@ -417,7 +413,7 @@ impl LayerTilemap {
             format::TILELAYERFLAG_SPEEDUP => LayerTilemapType::RaceSpeedup(
                 get_index(
                     extra(raw, v0.version, flags, TooShortRaceSpeedup)?.data,
-                    data_indices.clone(),
+                    data_indices,
                     InvalidRaceSpeedupDataIndex,
                 )?,
                 data,
@@ -425,7 +421,7 @@ impl LayerTilemap {
             format::TILELAYERFLAG_FRONT => LayerTilemapType::DdraceFront(
                 get_index(
                     extra(raw, v0.version, flags, TooShortDdraceFront)?.data,
-                    data_indices.clone(),
+                    data_indices,
                     InvalidDdraceFrontDataIndex,
                 )?,
                 data,
@@ -433,7 +429,7 @@ impl LayerTilemap {
             format::TILELAYERFLAG_SWITCH => LayerTilemapType::DdraceSwitch(
                 get_index(
                     extra(raw, v0.version, flags, TooShortDdraceSwitch)?.data,
-                    data_indices.clone(),
+                    data_indices,
                     InvalidDdraceSwitchDataIndex,
                 )?,
                 data,
@@ -441,7 +437,7 @@ impl LayerTilemap {
             format::TILELAYERFLAG_TUNE => LayerTilemapType::DdraceTune(
                 get_index(
                     extra(raw, v0.version, flags, TooShortDdraceTune)?.data,
-                    data_indices.clone(),
+                    data_indices,
                     InvalidDdraceTuneDataIndex,
                 )?,
                 data,
@@ -552,7 +548,7 @@ impl Image {
         Ok(Image {
             width: v1.width.try_u32().ok_or(InvalidWidth(v1.width))?,
             height: v1.height.try_u32().ok_or(InvalidHeight(v1.height))?,
-            name: get_index(v1.name, data_indices.clone(), InvalidNameIndex)?,
+            name: get_index(v1.name, data_indices, InvalidNameIndex)?,
             data: data,
         })
     }
@@ -621,7 +617,7 @@ impl Info {
             credits: get_index_opt(v1.credits, data_indices.clone(), InvalidCreditsIndex)?,
             license: get_index_opt(v1.license, data_indices.clone(), InvalidLicenseIndex)?,
             settings: if let Some(v2) = v2 {
-                get_index_opt(v2.settings, data_indices.clone(), InvalidSettingsIndex)?
+                get_index_opt(v2.settings, data_indices, InvalidSettingsIndex)?
             } else {
                 None
             },
