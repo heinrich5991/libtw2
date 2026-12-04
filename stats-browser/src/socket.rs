@@ -56,11 +56,7 @@ pub trait NonBlockExt {
 impl<T> NonBlockExt for NonBlock<T> {
     /// Returns `true` if the operation would block.
     fn would_block(&self) -> bool {
-        if let &Err(WouldBlock) = self {
-            true
-        } else {
-            false
-        }
+        matches!(self, &Err(WouldBlock))
     }
 }
 

@@ -245,10 +245,7 @@ impl From<ReceivedServerInfoVersion> for ServerInfoVersion {
 impl ReceivedServerInfoVersion {
     fn is_normal(self) -> bool {
         use self::ReceivedServerInfoVersion::*;
-        match self {
-            Normal(_) => true,
-            _ => false,
-        }
+        matches!(self, Normal(_))
     }
 }
 
