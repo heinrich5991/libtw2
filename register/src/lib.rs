@@ -484,13 +484,11 @@ impl Register {
         }
     }
     pub fn on_heartbeat(&self) {
-        for task in &self.tasks {
-            if let Some(task) = task {
-                task.data
-                    .lock()
-                    .unwrap()
-                    .set_wait_time(INTERVAL_HEARTBEAT, &task.next_register_changed);
-            }
+        for task in self.tasks.iter().flatten() {
+            task.data
+                .lock()
+                .unwrap()
+                .set_wait_time(INTERVAL_HEARTBEAT, &task.next_register_changed);
         }
     }
 }
