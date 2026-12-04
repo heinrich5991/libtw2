@@ -364,7 +364,7 @@ struct MainLoop<'a, L: Loop + 'a> {
     loop_: &'a mut L,
 }
 
-impl<'a, L: Loop> Application<L> for Main {
+impl<L: Loop> Application<L> for Main {
     fn needs_tick(&mut self) -> Timeout {
         self.peers
             .values()
