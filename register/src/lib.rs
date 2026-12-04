@@ -100,7 +100,7 @@ async fn send_register(
     debug!(
         "register: {} {}",
         status.as_u16(),
-        String::from_utf8_lossy(&body).replace("\n", ""),
+        String::from_utf8_lossy(&body).replace('\n', ""),
     );
     let result: RegisterResult = match serde_json::from_slice(&body) {
         Ok(result) => result,
