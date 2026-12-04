@@ -599,13 +599,14 @@ impl<'a, L: Loop> MainLoop<'a, L> {
             match peer.state {
                 PeerState::Connection => unreachable!(),
                 PeerState::MapChange => {} // Handled above.
-                PeerState::MapData(cur_crc, cur_chunk) => match msg {
-                    SystemOrGame::System(System::MapData(MapData {
+                PeerState::MapData(cur_crc, cur_chunk) => {
+                    if let SystemOrGame::System(System::MapData(MapData {
                         last,
                         crc,
                         chunk,
                         data,
-                    })) => {
+                    })) = msg
+                    {
                         if cur_crc == crc && cur_chunk == chunk {
                             let res = peer.write_file(data);
                             if let Err(ref err) = res {
@@ -636,10 +637,9 @@ impl<'a, L: Loop> MainLoop<'a, L> {
                         }
                         progress = true;
                     }
-                    _ => {}
-                },
-                PeerState::ConReady => match msg {
-                    SystemOrGame::System(System::ConReady(..)) => {
+                }
+                PeerState::ConReady => {
+                    if let SystemOrGame::System(System::ConReady(..)) = msg {
                         progress = true;
                         self.loop_.sendg(
                             pid,
@@ -655,10 +655,9 @@ impl<'a, L: Loop> MainLoop<'a, L> {
                         );
                         peer.state = PeerState::ReadyToEnter;
                     }
-                    _ => {}
-                },
-                PeerState::ReadyToEnter => match msg {
-                    SystemOrGame::Game(Game::SvReadyToEnter(..)) => {
+                }
+                PeerState::ReadyToEnter => {
+                    if let SystemOrGame::Game(Game::SvReadyToEnter(..)) = msg {
                         progress = true;
                         self.loop_.sends(pid, EnterGame);
                         self.loop_.sendg(pid, ClSetTeam { team: Team::Red });
@@ -667,8 +666,7 @@ impl<'a, L: Loop> MainLoop<'a, L> {
                                 PeerState::VoteResult(self.loop_.time() + Duration::from_secs(3));
                         }
                     }
-                    _ => {}
-                },
+                }
                 PeerState::VoteSet(_) => match msg {
                     SystemOrGame::Game(Game::SvChat(chat)) => {
                         if !chat.team && chat.client_id == -1 {

@@ -697,13 +697,10 @@ impl<'a> ControlPacket<'a> {
         {
             buffer.write(CTRLMSG_TOKEN_MAGIC)?;
         }
-        match *self {
-            ControlPacket::Close(m) => {
-                assert!(m.iter().all(|&b| b != 0));
-                buffer.write(m)?;
-                buffer.write(&[0])?;
-            }
-            _ => {}
+        if let ControlPacket::Close(m) = *self {
+            assert!(m.iter().all(|&b| b != 0));
+            buffer.write(m)?;
+            buffer.write(&[0])?;
         }
         if let Some(token) = token {
             buffer.write(&token.0)?;

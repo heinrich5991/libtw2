@@ -96,16 +96,14 @@ unsafe fn dissect_heur_impl(tvb: *mut sys::tvbuff_t) -> Result<(), ()> {
     if !warnings.is_empty() {
         return Err(());
     }
-    match packet {
-        protocol::Packet::Connected(protocol::ConnectedPacket {
-            ack: _,
-            token: _,
-            type_: protocol::ConnectedPacketType::Chunks(_, num_chunks, chunks_data),
-        }) => {
-            let mut iter = protocol::ChunksIter::new(chunks_data, num_chunks);
-            while iter.next_warn(&mut warnings).is_some() {}
-        }
-        _ => {}
+    if let protocol::Packet::Connected(protocol::ConnectedPacket {
+        ack: _,
+        token: _,
+        type_: protocol::ConnectedPacketType::Chunks(_, num_chunks, chunks_data),
+    }) = packet
+    {
+        let mut iter = protocol::ChunksIter::new(chunks_data, num_chunks);
+        while iter.next_warn(&mut warnings).is_some() {}
     }
     if !warnings.is_empty() {
         return Err(());

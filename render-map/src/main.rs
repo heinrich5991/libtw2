@@ -587,13 +587,11 @@ fn print_error_stats(error_stats: &ErrorStats) {
 
 fn load_external_image(path: &Path) -> Result<Option<Array2<Color>>, Error> {
     let image_result = image::open(path);
-    match image_result {
-        Err(ImageError::IoError(ref e)) => {
-            if e.kind() == io::ErrorKind::NotFound {
-                return Ok(None);
-            }
+
+    if let Err(ImageError::IoError(ref e)) = image_result {
+        if e.kind() == io::ErrorKind::NotFound {
+            return Ok(None);
         }
-        _ => {}
     }
     let image = image_result?.to_rgba8();
     let (width, height) = image.dimensions();
