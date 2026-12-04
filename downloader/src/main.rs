@@ -156,12 +156,11 @@ impl Peer {
     }
     fn tick<L: Loop>(&mut self, pid: PeerId, config: &Config, loop_: &mut L) {
         // TODO: What happens with peers that are already disconnected?
-        let vote;
-        match self.state {
-            PeerState::VoteSet(timeout) => vote = loop_.time() >= timeout,
-            PeerState::VoteResult(timeout) => vote = loop_.time() >= timeout,
-            _ => vote = false,
-        }
+        let vote = match self.state {
+            PeerState::VoteSet(timeout) => loop_.time() >= timeout,
+            PeerState::VoteResult(timeout) => loop_.time() >= timeout,
+            _ => false,
+        };
         if vote {
             if self.vote(pid, config, loop_) {
                 info!("voting done");
@@ -433,15 +432,14 @@ impl Main {
 impl<'a, L: Loop> MainLoop<'a, L> {
     fn on_packet(&mut self, pid: PeerId, vital: bool, data: &[u8]) {
         let _ = vital;
-        let msg;
-        match msg::decode(&mut Warn(data), &mut Unpacker::new(data)) {
-            Ok(m) => msg = m,
+        let msg = match msg::decode(&mut Warn(data), &mut Unpacker::new(data)) {
+            Ok(m) => m,
             Err(err) => {
                 warn!("decode error {:?}:", err);
                 hexdump(LogLevel::Warn, data);
                 return;
             }
-        }
+        };
         debug!("{:?}", msg);
         let mut ignored = false;
         let mut progress = false;

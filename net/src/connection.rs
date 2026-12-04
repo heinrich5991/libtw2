@@ -415,12 +415,11 @@ impl Sequence {
     /// Returns what `other` is in relation to `self`.
     fn compare(self, other: Sequence) -> SequenceOrdering {
         let half = protocol::SEQUENCE_MODULUS / 2;
-        let less;
-        match self.seq.cmp(&other.seq) {
-            cmp::Ordering::Less => less = other.seq - self.seq < half,
-            cmp::Ordering::Greater => less = self.seq - other.seq > half,
+        let less = match self.seq.cmp(&other.seq) {
+            cmp::Ordering::Less => other.seq - self.seq < half,
+            cmp::Ordering::Greater => self.seq - other.seq > half,
             cmp::Ordering::Equal => return SequenceOrdering::Current,
-        }
+        };
         if less {
             SequenceOrdering::Future
         } else {

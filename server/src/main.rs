@@ -154,12 +154,11 @@ impl MapContents {
         }
         let last = offset + MAPDOWNLOAD_CHUNK_SIZE >= self.contents.len().u64();
         let offset = offset.assert_usize();
-        let data;
-        if !last {
-            data = &self.contents[offset..offset + MAPDOWNLOAD_CHUNK_SIZE.assert_usize()];
+        let data = if !last {
+            &self.contents[offset..offset + MAPDOWNLOAD_CHUNK_SIZE.assert_usize()]
         } else {
-            data = &self.contents[offset..];
-        }
+            &self.contents[offset..]
+        };
         Some(system::MapData {
             last: last as i32,
             crc: 0xf2159e6e_u32 as i32,

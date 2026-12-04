@@ -516,12 +516,11 @@ where
                 i.num_clients = i.num_players;
                 i.max_clients = i.max_players;
             }
-            let raw_offset;
-            if version.has_offset() {
-                raw_offset = int!("offset");
+            let raw_offset = if version.has_offset() {
+                int!("offset")
             } else {
-                raw_offset = 0;
-            }
+                0
+            };
             if i.num_clients < 0
                 || i.num_clients > i.max_clients
                 || i.max_clients < 0
