@@ -352,7 +352,7 @@ impl Register {
         } else {
             Some(INTERVAL_HEARTBEAT)
         };
-        let protocols = protocols.unwrap_or(Protocols::all());
+        let protocols = protocols.unwrap_or_else(Protocols::all);
 
         let challenge_secret = Uuid::new_v4().to_string();
         let challenge_packet_prefix: Vec<u8> = [
