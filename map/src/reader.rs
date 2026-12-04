@@ -960,7 +960,7 @@ impl Reader {
     }
     pub fn settings(&mut self, data_index: usize) -> Result<Settings, Error> {
         let raw = self.reader.read_data(data_index)?;
-        if raw.len() == 0 || raw[raw.len() - 1] != 0 {
+        if raw.is_empty() || raw[raw.len() - 1] != 0 {
             return Err(format::Error::InvalidSettingsMissingNullTermination.into());
         }
         Ok(Settings { raw: raw })

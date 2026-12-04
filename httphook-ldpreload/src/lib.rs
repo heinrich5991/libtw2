@@ -113,7 +113,7 @@ redhook::hook! {
                     msg.msg_hdr.msg_iovlen = 1;
                 }
             }
-            if msgvec.len() == 0 {
+            if msgvec.is_empty() {
                 return redhook::real!(recvmmsg)(sockfd, msgvec.as_mut_ptr(), vlen, flags, timeout);
             }
         }

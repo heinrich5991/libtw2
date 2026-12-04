@@ -212,7 +212,7 @@ impl<'a> ChunksIter<'a> {
     where
         W: Warn<Warning>,
     {
-        if self.data.len() == 0 {
+        if self.data.is_empty() {
             if !self.checked_num_chunks_warning {
                 self.checked_num_chunks_warning = true;
                 if self.num_remaining_chunks != 0 {
@@ -516,7 +516,7 @@ impl<'a> Packet<'a> {
                 }
                 CTRLMSG_CLOSE => {} // handled later
                 _ => {
-                    if payload.len() != 0 {
+                    if !payload.is_empty() {
                         warn.warn(Warning::ControlExcessData);
                     }
                 }
@@ -532,7 +532,7 @@ impl<'a> Packet<'a> {
                         .position(|&b| b == 0)
                         .unwrap_or(payload.len());
                     let nul = cmp::min(nul, CTRLMSG_CLOSE_REASON_LENGTH);
-                    if payload.len() != 0 && nul + 1 != payload.len() {
+                    if !payload.is_empty() && nul + 1 != payload.len() {
                         if nul + 1 < payload.len() {
                             warn.warn(Warning::ControlExcessData);
                         } else {
