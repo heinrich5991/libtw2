@@ -140,7 +140,7 @@ impl DeltaReceiver {
         {
             self.current = None;
         }
-        if let None = self.current {
+        if self.current.is_none() {
             self.init_delta();
             self.current = Some(CurrentDelta {
                 tick: snap.tick,

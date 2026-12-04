@@ -474,7 +474,7 @@ impl<'a, L: Loop> MainLoop<'a, L> {
             match msg {
                 SystemOrGame::System(ref msg) => match *msg {
                     System::MapChange(MapChange { crc, size, name }) => {
-                        if let Some(_) = size.try_usize() {
+                        if size.try_usize().is_some() {
                             if name.iter().any(|&b| b == b'/' || b == b'\\') {
                                 error!("invalid map name");
                                 self.loop_.disconnect(pid, self.config.error.as_bytes());

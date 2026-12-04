@@ -96,7 +96,7 @@ unsafe fn dissect_heur_impl(tvb: *mut sys::tvbuff_t) -> Result<(), ()> {
             type_: protocol::ConnectedPacketType::Chunks(_, num_chunks, chunks_data),
         }) => {
             let mut iter = protocol::ChunksIter::new(chunks_data, num_chunks);
-            while let Some(_) = iter.next_warn(&mut warnings) {}
+            while iter.next_warn(&mut warnings).is_some() {}
         }
         _ => {}
     }
