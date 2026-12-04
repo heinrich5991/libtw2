@@ -44,15 +44,15 @@ unsafe fn from_sockaddr(addr: *const libc::sockaddr, addrlen: u32) -> Option<Soc
     }
 
     let addrlen = usize(addrlen);
-    match unsafe { i32::from((*addr).sa_family) } {
+    match i32::from((*addr).sa_family) {
         libc::AF_INET if addrlen >= mem::size_of::<libc::sockaddr_in>() => {
-            let addr: libc::sockaddr_in = unsafe { *addr.cast() };
+            let addr: libc::sockaddr_in = *addr.cast();
             // The bytes are big-endian in memory, but in a weird type…
             let ip_addr = Ipv4Addr::from(addr.sin_addr.s_addr.to_ne_bytes());
             return Some(SocketAddrV4::new(ip_addr, port(addr.sin_port)).into());
         }
         libc::AF_INET6 if addrlen >= mem::size_of::<libc::sockaddr_in6>() => {
-            let addr: libc::sockaddr_in6 = unsafe { *addr.cast() };
+            let addr: libc::sockaddr_in6 = *addr.cast();
             return Some(
                 SocketAddrV6::new(
                     Ipv6Addr::from(addr.sin6_addr.s6_addr),
@@ -94,7 +94,7 @@ redhook::hook! {
         }
         // TODO (MSRV 1.63): Remove `with`.
         let last_udp_socket = LAST_UDP_SOCKET.with(|s| s.replace(-1));
-        if let Some(addr) = unsafe { from_sockaddr(addr, addrlen) } {
+        if let Some(addr) = from_sockaddr(addr, addrlen) {
             if last_udp_socket == sockfd {
                 on_udp_socket(sockfd, addr);
             }
