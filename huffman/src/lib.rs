@@ -350,10 +350,10 @@ impl Huffman {
         bug: bool,
     ) -> Result<usize, ()> {
         let mut len = 0;
-        let mut output = buffer.into_iter();
+        let mut output = buffer.iter_mut();
         let mut output_byte = 0;
         let mut num_output_bits = 0;
-        for s in input.into_iter().map(|b| b.u16()).chain(Some(EOF)) {
+        for s in input.iter().map(|b| b.u16()).chain(Some(EOF)) {
             let symbol = self.get_node(s).unwrap_err();
             let mut bits_written = 0;
             if symbol.num_bits >= 8 - num_output_bits {
@@ -416,8 +416,8 @@ impl Huffman {
     fn decompress_unsafe(&self, input: &[u8], buffer: &mut [u8]) -> Result<usize, ()> {
         let mut len = 0;
         {
-            let mut input = input.into_iter();
-            let mut output = buffer.into_iter();
+            let mut input = input.iter();
+            let mut output = buffer.iter_mut();
             let root = self.get_node(ROOT_IDX).unwrap();
             let mut node = root;
             'outer: loop {

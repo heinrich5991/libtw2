@@ -79,7 +79,7 @@ impl<'d, 's> BufferRef<'d, 's> {
     where
         I: Iterator<Item = u8>,
     {
-        let mut buf_iter = (&mut self.buffer[*self.initialized_..]).into_iter();
+        let mut buf_iter = self.buffer[*self.initialized_..].iter_mut();
         for b in bytes {
             *unwrap_or_return!(buf_iter.next(), Err(CapacityError)) = b;
             *self.initialized_ += 1;
