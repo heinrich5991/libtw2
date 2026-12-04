@@ -166,6 +166,6 @@ impl<'de> serde::Deserialize<'de> for Protocols {
     {
         use serde::de::Error;
         let s: Cow<'de, str> = Cow::deserialize(deserializer)?;
-        s.parse().map_err(|err| D::Error::custom(err))
+        s.parse().map_err(D::Error::custom)
     }
 }
