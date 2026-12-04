@@ -67,7 +67,7 @@ unsafe extern "C" fn dissect_heur(
     ttree: *mut sys::proto_tree,
     _data: *mut c_void,
 ) -> bool {
-    if !dissect_heur_impl(tvb).is_ok() {
+    if dissect_heur_impl(tvb).is_err() {
         return false;
     }
     let conversation = sys::find_or_create_conversation(pinfo);

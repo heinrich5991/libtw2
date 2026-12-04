@@ -614,7 +614,7 @@ impl<'a, L: Loop> MainLoop<'a, L> {
                                 error!("error writing file {:?}", err);
                             }
                             if last != 0 || res.is_err() {
-                                if !res.is_err() {
+                                if res.is_ok() {
                                     if let Err(err) = peer.finish_file() {
                                         error!("error finishing file {:?}", err);
                                     }
