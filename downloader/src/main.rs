@@ -172,7 +172,6 @@ impl Peer {
         if self.has_timed_out(loop_) {
             error!("timed out due to lack of progress");
             loop_.disconnect(pid, config.timeout.as_bytes());
-            return;
         }
     }
     fn vote<L: Loop>(&mut self, pid: PeerId, config: &Config, loop_: &mut L) -> bool {

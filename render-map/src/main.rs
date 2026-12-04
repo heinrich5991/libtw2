@@ -47,7 +47,7 @@ impl Rect {
     }
 
     fn is_empty(&self) -> bool {
-        return self.min_y >= self.max_y || self.min_x >= self.max_x;
+        self.min_y >= self.max_y || self.min_x >= self.max_x
     }
 }
 
@@ -528,7 +528,7 @@ impl From<OwnError> for Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match *self {
-            Error::Io(ref e) => return e.fmt(f),
+            Error::Io(ref e) => e.fmt(f),
             // TODO: Improve error output
             _ => fmt::Debug::fmt(self, f),
         }
