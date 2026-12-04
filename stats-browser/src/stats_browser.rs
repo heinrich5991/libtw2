@@ -322,7 +322,7 @@ impl<'a> StatsBrowser<'a> {
 
         StatsBrowser::check_complete_list_impl(
             master.updated_count.take(),
-            mem::replace(&mut master.updated_list, HashSet::new()),
+            mem::take(&mut master.updated_list),
             &mut master.list,
         )
     }
@@ -331,7 +331,7 @@ impl<'a> StatsBrowser<'a> {
 
         StatsBrowser::check_complete_list_impl(
             master.updated_count_7.take(),
-            mem::replace(&mut master.updated_list_7, HashSet::new()),
+            mem::take(&mut master.updated_list_7),
             &mut master.list_7,
         )
     }

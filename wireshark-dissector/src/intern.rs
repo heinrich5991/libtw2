@@ -51,7 +51,7 @@ impl Interner {
             let zeros: Vec<u8> = (0..next_buffer_len).map(|_| 0).collect();
             self.buffer = Box::leak(zeros.into_boxed_slice());
         }
-        let buffer = mem::replace(&mut self.buffer, &mut []);
+        let buffer = mem::take(&mut self.buffer);
         let (buffer, remaining) = buffer.split_at_mut(size);
         self.buffer = remaining;
         intern_into_bytes(s, buffer)

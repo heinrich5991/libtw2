@@ -419,7 +419,7 @@ impl PartialServerInfo {
             return None;
         }
         self.received = !0;
-        Some(mem::replace(&mut self.info, Default::default()))
+        Some(mem::take(&mut self.info))
     }
 }
 

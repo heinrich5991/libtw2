@@ -29,7 +29,7 @@ impl<'d> SliceRefBuffer<'d> {
 
 impl<'d> Drop for SliceRefBuffer<'d> {
     fn drop(&mut self) {
-        let slice = mem::replace(self.slice, &mut []);
+        let slice = mem::take(self.slice);
         *self.slice = &mut slice[..self.initialized];
     }
 }
