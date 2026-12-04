@@ -196,8 +196,8 @@ impl Peer {
         self.previous_vote = self
             .current_votes
             .difference(&self.visited_votes)
-            .cloned()
-            .next();
+            .next()
+            .cloned();
         if let Some(ref vote) = self.previous_vote {
             send_vote(
                 &mut self.visited_votes,
