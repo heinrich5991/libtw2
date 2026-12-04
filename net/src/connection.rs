@@ -179,7 +179,7 @@ impl<'a> ReceivePacket<'a> {
         W: Warn<Warning>,
     {
         let chunks_iter = ChunksIter::new(data, num_chunks);
-        let ack = online.ack.clone();
+        let ack = online.ack;
         let mut iter = chunks_iter.clone();
         while let Some(c) = iter.next_warn(&mut w(warn)) {
             if let Some((sequence, resend)) = c.vital {
