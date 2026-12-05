@@ -628,8 +628,8 @@ impl<'a> ConnectedPacket<'a> {
             ConnectedPacketType::Chunks(request_resend, num_chunks, payload) => {
                 let mut token_buffer: ArrayVec<[u8; 2048]> = ArrayVec::new();
                 let payload: &[u8] = if let Some(token) = self.token {
-                    token_buffer.write(payload).unwrap();
-                    token_buffer.write(&token.0).unwrap();
+                    token_buffer.write_all(payload).unwrap();
+                    token_buffer.write_all(&token.0).unwrap();
                     &token_buffer
                 } else {
                     payload
