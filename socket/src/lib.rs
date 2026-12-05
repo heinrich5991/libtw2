@@ -126,11 +126,10 @@ pub struct Socket {
 
 fn udp_socket(bindaddr: &SocketAddr) -> io::Result<Option<UdpSocket>> {
     debug!("binding to {}", bindaddr);
-    let builder;
-    match *bindaddr {
-        SocketAddr::V4(..) => builder = UdpBuilder::new_v4(),
-        SocketAddr::V6(..) => builder = UdpBuilder::new_v6(),
-    }
+    let builder = match *bindaddr {
+        SocketAddr::V4(..) => UdpBuilder::new_v4(),
+        SocketAddr::V6(..) => UdpBuilder::new_v6(),
+    };
     let builder = match builder {
         Err(ref e) if e.raw_os_error() == Some(libc::EAFNOSUPPORT) => return Ok(None), // Address family not supported.
         b => b?,

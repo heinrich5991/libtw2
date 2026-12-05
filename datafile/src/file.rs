@@ -108,10 +108,9 @@ impl Reader {
         inner(path.as_ref())
     }
     pub fn debug_dump(&mut self) -> Result<(), Error> {
-        Ok(self
-            .raw
+        self.raw
             .debug_dump(&mut self.callback_data)
-            .retrieve(&mut self.callback_data.error)?)
+            .retrieve(&mut self.callback_data.error)
     }
     pub fn version(&self) -> raw::Version {
         self.raw.version()

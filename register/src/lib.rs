@@ -100,7 +100,7 @@ async fn send_register(
     debug!(
         "register: {} {}",
         status.as_u16(),
-        String::from_utf8_lossy(&body).replace("\n", ""),
+        String::from_utf8_lossy(&body).replace('\n', ""),
     );
     let result: RegisterResult = match serde_json::from_slice(&body) {
         Ok(result) => result,
@@ -352,7 +352,7 @@ impl Register {
         } else {
             Some(INTERVAL_HEARTBEAT)
         };
-        let protocols = protocols.unwrap_or(Protocols::all());
+        let protocols = protocols.unwrap_or_else(Protocols::all);
 
         let challenge_secret = Uuid::new_v4().to_string();
         let challenge_packet_prefix: Vec<u8> = [
@@ -484,13 +484,11 @@ impl Register {
         }
     }
     pub fn on_heartbeat(&self) {
-        for task in &self.tasks {
-            if let Some(task) = task {
-                task.data
-                    .lock()
-                    .unwrap()
-                    .set_wait_time(INTERVAL_HEARTBEAT, &task.next_register_changed);
-            }
+        for task in self.tasks.iter().flatten() {
+            task.data
+                .lock()
+                .unwrap()
+                .set_wait_time(INTERVAL_HEARTBEAT, &task.next_register_changed);
         }
     }
 }

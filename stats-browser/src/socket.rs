@@ -18,8 +18,8 @@ impl UdpSocket {
     /// Opens a UDP socket.
     pub fn open() -> SockResult<UdpSocket> {
         MioUdpSocket::bind(&"[::]:0".parse().unwrap())
-            .map(|s| UdpSocket(s))
-            .map_err(|e| SockError(e))
+            .map(UdpSocket)
+            .map_err(SockError)
     }
     /// Sends a UDP packet to the specified address. Non-blocking.
     pub fn send_to(&mut self, buf: &[u8], dst: Addr) -> SockResult<NonBlock<()>> {
@@ -56,11 +56,7 @@ pub trait NonBlockExt {
 impl<T> NonBlockExt for NonBlock<T> {
     /// Returns `true` if the operation would block.
     fn would_block(&self) -> bool {
-        if let &Err(WouldBlock) = self {
-            true
-        } else {
-            false
-        }
+        matches!(self, &Err(WouldBlock))
     }
 }
 

@@ -156,12 +156,11 @@ impl Peer {
     }
     fn tick<L: Loop>(&mut self, pid: PeerId, config: &Config, loop_: &mut L) {
         // TODO: What happens with peers that are already disconnected?
-        let vote;
-        match self.state {
-            PeerState::VoteSet(timeout) => vote = loop_.time() >= timeout,
-            PeerState::VoteResult(timeout) => vote = loop_.time() >= timeout,
-            _ => vote = false,
-        }
+        let vote = match self.state {
+            PeerState::VoteSet(timeout) => loop_.time() >= timeout,
+            PeerState::VoteResult(timeout) => loop_.time() >= timeout,
+            _ => false,
+        };
         if vote {
             if self.vote(pid, config, loop_) {
                 info!("voting done");
@@ -173,7 +172,6 @@ impl Peer {
         if self.has_timed_out(loop_) {
             error!("timed out due to lack of progress");
             loop_.disconnect(pid, config.timeout.as_bytes());
-            return;
         }
     }
     fn vote<L: Loop>(&mut self, pid: PeerId, config: &Config, loop_: &mut L) -> bool {
@@ -198,8 +196,8 @@ impl Peer {
         self.previous_vote = self
             .current_votes
             .difference(&self.visited_votes)
-            .cloned()
-            .next();
+            .next()
+            .cloned();
         if let Some(ref vote) = self.previous_vote {
             send_vote(
                 &mut self.visited_votes,
@@ -365,7 +363,7 @@ struct MainLoop<'a, L: Loop + 'a> {
     loop_: &'a mut L,
 }
 
-impl<'a, L: Loop> Application<L> for Main {
+impl<L: Loop> Application<L> for Main {
     fn needs_tick(&mut self) -> Timeout {
         self.peers
             .values()
@@ -433,15 +431,14 @@ impl Main {
 impl<'a, L: Loop> MainLoop<'a, L> {
     fn on_packet(&mut self, pid: PeerId, vital: bool, data: &[u8]) {
         let _ = vital;
-        let msg;
-        match msg::decode(&mut Warn(data), &mut Unpacker::new(data)) {
-            Ok(m) => msg = m,
+        let msg = match msg::decode(&mut Warn(data), &mut Unpacker::new(data)) {
+            Ok(m) => m,
             Err(err) => {
                 warn!("decode error {:?}:", err);
                 hexdump(LogLevel::Warn, data);
                 return;
             }
-        }
+        };
         debug!("{:?}", msg);
         let mut ignored = false;
         let mut progress = false;
@@ -474,7 +471,7 @@ impl<'a, L: Loop> MainLoop<'a, L> {
             match msg {
                 SystemOrGame::System(ref msg) => match *msg {
                     System::MapChange(MapChange { crc, size, name }) => {
-                        if let Some(_) = size.try_usize() {
+                        if size.try_usize().is_some() {
                             if name.iter().any(|&b| b == b'/' || b == b'\\') {
                                 error!("invalid map name");
                                 self.loop_.disconnect(pid, self.config.error.as_bytes());
@@ -601,20 +598,21 @@ impl<'a, L: Loop> MainLoop<'a, L> {
             match peer.state {
                 PeerState::Connection => unreachable!(),
                 PeerState::MapChange => {} // Handled above.
-                PeerState::MapData(cur_crc, cur_chunk) => match msg {
-                    SystemOrGame::System(System::MapData(MapData {
+                PeerState::MapData(cur_crc, cur_chunk) => {
+                    if let SystemOrGame::System(System::MapData(MapData {
                         last,
                         crc,
                         chunk,
                         data,
-                    })) => {
+                    })) = msg
+                    {
                         if cur_crc == crc && cur_chunk == chunk {
                             let res = peer.write_file(data);
                             if let Err(ref err) = res {
                                 error!("error writing file {:?}", err);
                             }
                             if last != 0 || res.is_err() {
-                                if !res.is_err() {
+                                if res.is_ok() {
                                     if let Err(err) = peer.finish_file() {
                                         error!("error finishing file {:?}", err);
                                     }
@@ -638,10 +636,9 @@ impl<'a, L: Loop> MainLoop<'a, L> {
                         }
                         progress = true;
                     }
-                    _ => {}
-                },
-                PeerState::ConReady => match msg {
-                    SystemOrGame::System(System::ConReady(..)) => {
+                }
+                PeerState::ConReady => {
+                    if let SystemOrGame::System(System::ConReady(..)) = msg {
                         progress = true;
                         self.loop_.sendg(
                             pid,
@@ -657,10 +654,9 @@ impl<'a, L: Loop> MainLoop<'a, L> {
                         );
                         peer.state = PeerState::ReadyToEnter;
                     }
-                    _ => {}
-                },
-                PeerState::ReadyToEnter => match msg {
-                    SystemOrGame::Game(Game::SvReadyToEnter(..)) => {
+                }
+                PeerState::ReadyToEnter => {
+                    if let SystemOrGame::Game(Game::SvReadyToEnter(..)) = msg {
                         progress = true;
                         self.loop_.sends(pid, EnterGame);
                         self.loop_.sendg(pid, ClSetTeam { team: Team::Red });
@@ -669,8 +665,7 @@ impl<'a, L: Loop> MainLoop<'a, L> {
                                 PeerState::VoteResult(self.loop_.time() + Duration::from_secs(3));
                         }
                     }
-                    _ => {}
-                },
+                }
                 PeerState::VoteSet(_) => match msg {
                     SystemOrGame::Game(Game::SvChat(chat)) => {
                         if !chat.team && chat.client_id == -1 {

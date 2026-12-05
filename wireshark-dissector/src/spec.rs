@@ -202,7 +202,7 @@ const PERCENT_S: &'static [u8] = b"%s\0";
 const PS: *const c_char = PERCENT_S.as_ptr() as *const _;
 
 fn load_gamenet_spec(s: &str) -> anyhow::Result<libtw2_gamenet_spec::Spec> {
-    Ok(serde_json::from_str(s).context("failed to parse gamenet spec")?)
+    serde_json::from_str(s).context("failed to parse gamenet spec")
 }
 
 impl Spec {

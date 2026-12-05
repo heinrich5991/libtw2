@@ -79,7 +79,7 @@ pub trait MapItemExt: MapItem {
     }
     fn from_slice_rest(slice: &[i32]) -> Result<Option<(&Self, &[i32])>, TooShort> {
         if !Self::ignore_version() {
-            if slice.len() == 0 {
+            if slice.is_empty() {
                 return Err(TooShort);
             }
             if slice[0] < Self::version() {
@@ -98,7 +98,7 @@ pub trait MapItemExt: MapItem {
         -> Result<Option<(&mut Self, &mut [i32])>, TooShort>
     {
         if !Self::ignore_version() {
-            if slice.len() == 0 {
+            if slice.is_empty() {
                 return Err(TooShort);
             }
             if slice[0] < Self::version() {

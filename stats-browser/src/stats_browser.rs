@@ -179,7 +179,7 @@ impl<'a> StatsBrowser<'a> {
     fn do_request_list(&mut self, master_id: MasterId) -> Result<(), ()> {
         let master = &mut self.master_servers[master_id];
 
-        if !self.list_limit.acquire().is_ok() {
+        if self.list_limit.acquire().is_err() {
             return Err(());
         }
 
@@ -216,7 +216,7 @@ impl<'a> StatsBrowser<'a> {
     fn do_request_list_7(&mut self, master_id: MasterId) -> Result<(), ()> {
         let master = &mut self.master_servers[master_id];
 
-        if !self.list_limit.acquire().is_ok() {
+        if self.list_limit.acquire().is_err() {
             return Err(());
         }
 
@@ -262,7 +262,7 @@ impl<'a> StatsBrowser<'a> {
     fn do_request_info(&mut self, server_addr: ServerAddr) -> Result<(), ()> {
         let server = self.servers.get_mut(&server_addr).unwrap();
 
-        if !self.info_limit.acquire().is_ok() {
+        if self.info_limit.acquire().is_err() {
             return Err(());
         }
 
@@ -322,7 +322,7 @@ impl<'a> StatsBrowser<'a> {
 
         StatsBrowser::check_complete_list_impl(
             master.updated_count.take(),
-            mem::replace(&mut master.updated_list, HashSet::new()),
+            mem::take(&mut master.updated_list),
             &mut master.list,
         )
     }
@@ -331,7 +331,7 @@ impl<'a> StatsBrowser<'a> {
 
         StatsBrowser::check_complete_list_impl(
             master.updated_count_7.take(),
-            mem::replace(&mut master.updated_list_7, HashSet::new()),
+            mem::take(&mut master.updated_list_7),
             &mut master.list_7,
         )
     }
@@ -819,7 +819,7 @@ impl<'a> StatsBrowser<'a> {
                     Work::RequestInfo(addr) => self.do_request_info(addr),
                     Work::ExpectInfo(addr) => self.do_expect_info(addr),
                 };
-                if !result.is_ok() {
+                if result.is_err() {
                     self.work_queue.push_now_front(work);
                     break;
                 }

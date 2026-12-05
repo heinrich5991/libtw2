@@ -199,7 +199,7 @@ impl<'a> ReceivePacket<'a> {
         W: Warn<Warning>,
     {
         let chunks_iter = ChunksIter::new(data, num_chunks);
-        let ack = online.ack.clone();
+        let ack = online.ack;
         let mut iter = chunks_iter.clone();
         while let Some(c) = iter.next_warn(&mut w(warn)) {
             if let Some((sequence, resend)) = c.vital {
@@ -386,7 +386,9 @@ impl OnlineState {
             .resend_queue
             .iter()
             .position(|chunk| chunk.sequence == ack);
-        index.map(|i| self.resend_queue.truncate(i));
+        if let Some(i) = index {
+            self.resend_queue.truncate(i)
+        }
     }
     fn flush<CB: Callback>(
         &mut self,
@@ -482,12 +484,11 @@ impl Sequence {
     /// Returns what `other` is in relation to `self`.
     fn compare(self, other: Sequence) -> SequenceOrdering {
         let half = protocol::SEQUENCE_MODULUS / 2;
-        let less;
-        match self.seq.cmp(&other.seq) {
-            cmp::Ordering::Less => less = other.seq - self.seq < half,
-            cmp::Ordering::Greater => less = self.seq - other.seq > half,
+        let less = match self.seq.cmp(&other.seq) {
+            cmp::Ordering::Less => other.seq - self.seq < half,
+            cmp::Ordering::Greater => self.seq - other.seq > half,
             cmp::Ordering::Equal => return SequenceOrdering::Current,
-        }
+        };
         if less {
             SequenceOrdering::Future
         } else {

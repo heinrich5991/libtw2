@@ -245,10 +245,7 @@ impl From<ReceivedServerInfoVersion> for ServerInfoVersion {
 impl ReceivedServerInfoVersion {
     fn is_normal(self) -> bool {
         use self::ReceivedServerInfoVersion::*;
-        match self {
-            Normal(_) => true,
-            _ => false,
-        }
+        matches!(self, Normal(_))
     }
 }
 
@@ -419,7 +416,7 @@ impl PartialServerInfo {
             return None;
         }
         self.received = !0;
-        Some(mem::replace(&mut self.info, Default::default()))
+        Some(mem::take(&mut self.info))
     }
 }
 
@@ -516,12 +513,11 @@ where
                 i.num_clients = i.num_players;
                 i.max_clients = i.max_players;
             }
-            let raw_offset;
-            if version.has_offset() {
-                raw_offset = int!("offset");
+            let raw_offset = if version.has_offset() {
+                int!("offset")
             } else {
-                raw_offset = 0;
-            }
+                0
+            };
             if i.num_clients < 0
                 || i.num_clients > i.max_clients
                 || i.max_clients < 0

@@ -21,7 +21,7 @@ fn main() {
 
     while {
         buf.clear();
-        stdin.read_buffer(&mut buf).unwrap().len() != 0
+        !stdin.read_buffer(&mut buf).unwrap().is_empty()
     } {
         un.feed(&buf).unwrap();
     }

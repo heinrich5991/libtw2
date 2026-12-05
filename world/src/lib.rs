@@ -579,13 +579,11 @@ impl Character {
             {
                 let dir_to_self = vec2::normalize(self.pos - other.pos);
                 let arbitrary_factor = SIZE * 1.45 - distance;
-                let additional_vel;
-                if self.vel.length() > 0.0001 {
-                    additional_vel =
-                        1.0 - (vec2::dot(self.vel.normalize(), dir_to_self) + 1.0) / 2.0;
+                let additional_vel = if self.vel.length() > 0.0001 {
+                    1.0 - (vec2::dot(self.vel.normalize(), dir_to_self) + 1.0) / 2.0
                 } else {
-                    additional_vel = 0.5;
-                }
+                    0.5
+                };
                 self.vel += dir_to_self * arbitrary_factor * additional_vel * 0.75;
                 self.vel *= 0.85;
             }

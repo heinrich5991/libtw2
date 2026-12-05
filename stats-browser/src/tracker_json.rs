@@ -212,7 +212,7 @@ impl Tracker {
     }
     pub fn start(&mut self) {
         let mut tracker_thread = Tracker {
-            filename: mem::replace(&mut self.filename, String::new()),
+            filename: mem::take(&mut self.filename),
             locations: None,
             secret_seed: self.secret_seed,
             servers: self.servers.clone(),

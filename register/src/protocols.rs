@@ -129,7 +129,7 @@ impl fmt::Display for ProtocolsFromStrError {
 }
 
 fn from_part(part: &str) -> Option<Protocols> {
-    if let Some(protocol) = Protocol::from_str(part).ok() {
+    if let Ok(protocol) = Protocol::from_str(part) {
         return Some(protocol.into());
     }
     // possible protocol groups here
@@ -166,6 +166,6 @@ impl<'de> serde::Deserialize<'de> for Protocols {
     {
         use serde::de::Error;
         let s: Cow<'de, str> = Cow::deserialize(deserializer)?;
-        s.parse().map_err(|err| D::Error::custom(err))
+        s.parse().map_err(D::Error::custom)
     }
 }

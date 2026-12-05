@@ -47,7 +47,7 @@ impl Rect {
     }
 
     fn is_empty(&self) -> bool {
-        return self.min_y >= self.max_y || self.min_x >= self.max_x;
+        self.min_y >= self.max_y || self.min_x >= self.max_x
     }
 }
 
@@ -528,7 +528,7 @@ impl From<OwnError> for Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match *self {
-            Error::Io(ref e) => return e.fmt(f),
+            Error::Io(ref e) => e.fmt(f),
             // TODO: Improve error output
             _ => fmt::Debug::fmt(self, f),
         }
@@ -587,13 +587,11 @@ fn print_error_stats(error_stats: &ErrorStats) {
 
 fn load_external_image(path: &Path) -> Result<Option<Array2<Color>>, Error> {
     let image_result = image::open(path);
-    match image_result {
-        Err(ImageError::IoError(ref e)) => {
-            if e.kind() == io::ErrorKind::NotFound {
-                return Ok(None);
-            }
+
+    if let Err(ImageError::IoError(ref e)) = image_result {
+        if e.kind() == io::ErrorKind::NotFound {
+            return Ok(None);
         }
-        _ => {}
     }
     let image = image_result?.to_rgba8();
     let (width, height) = image.dimensions();

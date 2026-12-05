@@ -57,7 +57,7 @@ impl DeltaReceiver {
         self.current
             .as_ref()
             .map(|c| c.tick <= tick)
-            .or(self.previous_tick.map(|t| t < tick))
+            .or_else(|| self.previous_tick.map(|t| t < tick))
             .unwrap_or(true)
     }
     fn init_delta(&mut self) {
@@ -140,7 +140,7 @@ impl DeltaReceiver {
         {
             self.current = None;
         }
-        if let None = self.current {
+        if self.current.is_none() {
             self.init_delta();
             self.current = Some(CurrentDelta {
                 tick: snap.tick,

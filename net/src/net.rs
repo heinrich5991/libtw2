@@ -562,7 +562,7 @@ pub struct Tick<'a, A: Address + 'a, CB: Callback<A> + 'a> {
 impl<'a, A: Address + 'a, CB: Callback<A> + 'a> Iterator for Tick<'a, A, CB> {
     type Item = CB::Error;
     fn next(&mut self) -> Option<CB::Error> {
-        while let Some((_, p)) = self.iter_mut.next() {
+        for (_, p) in self.iter_mut.by_ref() {
             match p.conn.tick(&mut cc(self.cb, p.addr)) {
                 Ok(()) => {}
                 Err(e) => return Some(e),
